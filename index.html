@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy New Year 2027, Annaya</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at top, #2b1038 0%, #12061c 55%, #07030c 100%);
+      color: #fff6f0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+    .emoji, .wax-seal, .floater {
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+      font-variant-emoji: emoji;
+    }
+    canvas#fireworks {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 15% 20%, rgba(255,255,255,0.85), transparent),
+        radial-gradient(1.5px 1.5px at 72% 14%, rgba(255,220,180,0.8), transparent),
+        radial-gradient(2px 2px at 42% 62%, rgba(255,255,255,0.75), transparent),
+        radial-gradient(1.5px 1.5px at 85% 48%, rgba(255,190,210,0.8), transparent),
+        radial-gradient(2px 2px at 28% 82%, rgba(255,255,255,0.7), transparent),
+        radial-gradient(1.5px 1.5px at 60% 35%, rgba(255,235,160,0.8), transparent);
+      animation: twinkle 4s ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.45; }
+      100% { opacity: 1; }
+    }
+    .curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(circle at center, #3b1348 0%, #12061c 70%, #06020a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    .curtain.hidden {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 200, 150, 0.45);
+      background: rgba(255, 200, 150, 0.1);
+      color: #ffd8a8;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .curtain h1 {
+      font-size: clamp(2.1rem, 7vw, 3.4rem);
+      background: linear-gradient(135deg, #fff6e5, #f9b8c6, #f7d070);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 14px;
+      line-height: 1.15;
+    }
+    .curtain p {
+      max-width: 420px;
+      color: #e6d2e8;
+      font-size: 1rem;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+    .btn {
+      border: none;
+      cursor: pointer;
+      padding: 14px 28px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1c0824;
+      background: linear-gradient(135deg, #ffe08a, #ff9ebc, #ffd166);
+      box-shadow: 0 10px 30px rgba(255, 158, 188, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-2px) scale(1.03); }
+    .btn:active { transform: scale(0.97); }
+    main {
+      position: relative;
+      z-index: 5;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 72px 20px 96px;
+      text-align: center;
+    }
+    .hero h2 {
+      font-size: clamp(2.2rem, 7vw, 3.6rem);
+      background: linear-gradient(135deg, #fff8e7, #f7b2c4, #ffd166);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+      line-height: 1.15;
+    }
+    .hero .sub {
+      color: #e8d5ea;
+      font-size: 1.05rem;
+      line-height: 1.65;
+      max-width: 540px;
+      margin: 0 auto 14px;
+    }
+    .tap-hint {
+      font-size: 0.85rem;
+      color: #f3c6d8;
+      opacity: 0.85;
+      margin-bottom: 36px;
+    }
+    .milestone {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 210, 150, 0.35);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+      margin-bottom: 42px;
+      font-weight: 600;
+      color: #ffe2b3;
+    }
+    .section { margin: 56px 0; }
+    .section-title { font-size: 1.65rem; color: #ffe4b5; margin-bottom: 10px; }
+    .section-desc { color: #dcc6e0; font-size: 0.95rem; margin-bottom: 24px; }
+    .letter-wrap { perspective: 1000px; }
+    .envelope {
+      background: linear-gradient(160deg, #fff5eb 0%, #fde6dc 100%);
+      color: #3a1a2e;
+      border-radius: 22px;
+      padding: 32px 24px;
+      text-align: left;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.45);
+      border: 2px solid rgba(247, 208, 112, 0.65);
+      cursor: pointer;
+    }
+    .seal-overlay { text-align: center; padding: 36px 16px; }
+    .wax-seal {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      background: radial-gradient(circle at 30% 30%, #ff5c8a, #9e0b3f);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 8px 25px rgba(158, 11, 63, 0.55);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+    .letter-content { display: none; line-height: 1.8; font-size: 1rem; }
+    .letter-content.open { display: block; animation: fadeIn 0.8s ease; }
+    .letter-content p { margin-bottom: 14px; }
+    .signature { margin-top: 20px; font-style: italic; font-weight: 700; color: #8f1d4c; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .flip-card { height: 165px; perspective: 900px; cursor: pointer; }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s ease;
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+    }
+    .flip-front {
+      background: linear-gradient(145deg, rgba(255,255,255,0.09), rgba(255,170,200,0.08));
+      border: 1px solid rgba(255, 210, 150, 0.35);
+      color: #ffe3b8;
+      font-weight: 700;
+    }
+    .flip-back {
+      background: linear-gradient(145deg, #4b1848, #2b0f35);
+      border: 1px solid rgba(255, 180, 200, 0.55);
+      color: #fff4f8;
+      transform: rotateY(180deg);
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 195, 215, 0.3);
+      border-radius: 24px;
+      padding: 32px 22px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+    }
+    .reveal-box {
+      display: none;
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 18px;
+      background: rgba(255, 150, 190, 0.14);
+      border: 1px solid rgba(255, 200, 150, 0.5);
+      animation: fadeIn 0.6s ease;
+    }
+    .reveal-box.show { display: block; }
+    .reveal-box h3 { font-size: 1.5rem; color: #ffd88a; margin-bottom: 8px; }
+    .floater {
+      position: fixed;
+      font-size: 2rem;
+      pointer-events: none;
+      z-index: 60;
+      animation: floatUp 2.6s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.7); opacity: 1; }
+      100% { transform: translateY(-260px) scale(1.35); opacity: 0; }
+    }
+    footer { margin-top: 64px; color: #bfa4c9; font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+  <canvas id="fireworks"></canvas>
+
+  <div class="curtain" id="curtain">
+    <div class="badge">2 Years Together &bull; Midnight 2027</div>
+    <h1>For Annaya <span class="emoji" data-e="sparkles"></span></h1>
+    <p>Before the clock strikes midnight and 2027 begins, I made a little universe just for you.</p>
+    <button class="btn" id="openBtn">Open Your 2027 Surprise <span class="emoji" data-e="sparkles"></span></button>
+  </div>
+
+  <main>
+    <section class="hero">
+      <div class="badge">Happy New Year 2027</div>
+      <h2>Happy New Year 2027, Annaya!</h2>
+      <p class="sub">
+        Two whole years of us&mdash;late-night talks, endless laughs, random chaos, and still choosing each other every single day.
+      </p>
+      <div class="tap-hint">Tap anywhere on the screen to launch fireworks <span class="emoji" data-e="fireworks"></span></div>
+      <div class="milestone"><span class="emoji" data-e="sparklingHeart"></span> Celebrating 2 Years of Gaurav &amp; Annaya</div>
+    </section>
+
+    <section class="section letter-wrap">
+      <h3 class="section-title">A Midnight Letter for You <span class="emoji" data-e="loveLetter"></span></h3>
+      <p class="section-desc">Tap the wax seal below to open your letter</p>
+      <div class="envelope" id="envelope">
+        <div class="seal-overlay" id="sealOverlay">
+          <div class="wax-seal" data-e="heart"></div>
+          <strong>Tap to break the seal</strong>
+        </div>
+        <div class="letter-content" id="letterContent">
+          <p><strong>Dearest Annaya,</strong></p>
+          <p>
+            I still can&rsquo;t believe we&rsquo;ve completed two whole years together. In a world that moves so fast and changes every second, you have been my favorite constant&mdash;my calm on loud days, my biggest laugh on boring nights, and the person I still look forward to talking to more than anyone else.
+          </p>
+          <p>
+            Thank you for every memory we built, every small fight we fixed, every silly joke nobody else would understand, and every moment you made me feel loved just by being yourself. Out of everything that happened in the past two years, loving you is still the best decision I ever made.
+          </p>
+          <p>
+            I don&rsquo;t know every single thing 2027 has planned for us, and honestly I don&rsquo;t need to&mdash;as long as I get to walk into it holding your hand, annoying you a little, cheering for you a lot, and building even more unforgettable memories together.
+          </p>
+          <p class="signature">Forever yours,<br />Gaurav</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h3 class="section-title">My 2027 Promises to You <span class="emoji" data-e="sparkles"></span></h3>
+      <p class="section-desc">Tap each card to flip it open</p>
+      <div class="cards-grid">
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">Promise #1<br /><span class="emoji" data-e="crescent"></span></div>
+            <div class="flip-face flip-back">More late-night talks, spontaneous dates, and zero rushed goodbyes.</div>
+          </div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">Promise #2<br /><span class="emoji" data-e="whiteHeart"></span></div>
+            <div class="flip-face flip-back">To always listen patiently&mdash;even on the days you don&rsquo;t know how to explain what you feel.</div>
+          </div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">Promise #3<br /><span class="emoji" data-e="fire"></span></div>
+            <div class="flip-face flip-back">To stay loudly, loyally in your corner through every high and low in 2027.</div>
+          </div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">Promise #4<br /><span class="emoji" data-e="rose"></span></div>
+            <div class="flip-face flip-back">To never let a single day pass without reminding you how deeply you&rsquo;re loved.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="glass-card">
+        <h3 class="section-title">The Midnight Kiss Scene <span class="emoji" data-e="kiss"></span></h3>
+        <p class="section-desc">Ready for your 12:00 AM kiss?</p>
+        <button class="btn" id="kissBtn">Send a Midnight Kiss <span class="emoji" data-e="kiss"></span></button>
+        <div class="reveal-box" id="kissReveal">
+          <h3>Mwahh! <span class="emoji" data-e="kiss"></span><span class="emoji" data-e="sparkles"></span></h3>
+          <p>A million kisses for you in 2027, Annaya! Consider yourself officially kissed at midnight.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="glass-card">
+        <h3 class="section-title">One Last Secret Surprise <span class="emoji" data-e="gift"></span></h3>
+        <p class="section-desc">Don&rsquo;t scroll away yet&mdash;tap the button below!</p>
+        <button class="btn" id="surpriseBtn">Tap for Your Final Secret Surprise <span class="emoji" data-e="gift"></span></button>
+        <div class="reveal-box" id="surpriseReveal">
+          <h3>My Cute Bandariya, Happy New Year 2027! <span class="emoji" data-e="monkey"></span><span class="emoji" data-e="heart"></span></h3>
+          <p>Two years down, forever to go&mdash;and you&rsquo;re still stuck with me, you little troublemaker! Love you endlessly. &mdash; Gaurav</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Made with infinite <span class="emoji" data-e="heart"></span> by Gaurav for Annaya &bull; 2 Years Together &bull; 2027
+    </footer>
+  </main>
+
+  <script>
+    const EMOJI = {
+      sparkles: '\u2728',
+      fireworks: '\u{1F386}',
+      sparklingHeart: '\u{1F496}',
+      loveLetter: '\u{1F48C}',
+      heart: '\u2764\uFE0F',
+      crescent: '\u{1F319}',
+      whiteHeart: '\u{1F90D}',
+      fire: '\u{1F525}',
+      rose: '\u{1F339}',
+      kiss: '\u{1F48B}',
+      gift: '\u{1F381}',
+      monkey: '\u{1F412}',
+      twoHearts: '\u{1F495}',
+      party: '\u{1F389}'
+    };
+
+    document.querySelectorAll('[data-e]').forEach((el) => {
+      const key = el.getAttribute('data-e');
+      if (EMOJI[key]) el.textContent = EMOJI[key];
+    });
+
+    const canvas = document.getElementById('fireworks');
+    const ctx = canvas.getContext('2d');
+    let W, H, particles = [];
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function burst(x, y, count = 42) {
+      const colors = ['#ffd166', '#ff9ebc', '#fff5e4', '#c8b6ff', '#ff6b9d'];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.2;
+        const speed = 2 + Math.random() * 4.5;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          size: 2 + Math.random() * 2.5,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, W, H);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.05;
+        p.alpha -= 0.015;
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    }
+    loop();
+
+    function spawnEmojis(keys, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'floater';
+        const k = keys[Math.floor(Math.random() * keys.length)];
+        el.textContent = EMOJI[k] || '';
+        el.style.left = (10 + Math.random() * 80) + 'vw';
+        el.style.bottom = (10 + Math.random() * 35) + 'vh';
+        el.style.animationDuration = (1.8 + Math.random() * 1.4) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      }
+    }
+
+    document.getElementById('openBtn').addEventListener('click', () => {
+      document.getElementById('curtain').classList.add('hidden');
+      burst(W * 0.5, H * 0.35, 65);
+      setTimeout(() => burst(W * 0.25, H * 0.3, 45), 350);
+      setTimeout(() => burst(W * 0.75, H * 0.3, 45), 650);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('button') || e.target.closest('.envelope') || e.target.closest('.flip-card')) return;
+      burst(e.clientX, e.clientY, 36);
+    });
+
+    document.getElementById('envelope').addEventListener('click', () => {
+      document.getElementById('sealOverlay').style.display = 'none';
+      document.getElementById('letterContent').classList.add('open');
+      burst(W * 0.5, H * 0.45, 45);
+    });
+
+    document.getElementById('kissBtn').addEventListener('click', () => {
+      document.getElementById('kissReveal').classList.add('show');
+      spawnEmojis(['kiss', 'sparklingHeart', 'twoHearts', 'sparkles'], 18);
+      burst(W * 0.5, H * 0.4, 55);
+    });
+
+    document.getElementById('surpriseBtn').addEventListener('click', () => {
+      document.getElementById('surpriseReveal').classList.add('show');
+      spawnEmojis(['monkey', 'heart', 'kiss', 'party', 'sparkles'], 26);
+      burst(W * 0.25, H * 0.3, 55);
+      setTimeout(() => burst(W * 0.75, H * 0.3, 55), 250);
+      setTimeout(() => burst(W * 0.5, H * 0.25, 70), 500);
+    });
+  </script>
+</body>
+</html>
